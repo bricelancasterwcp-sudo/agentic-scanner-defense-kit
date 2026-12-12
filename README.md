@@ -4,6 +4,8 @@ A small, boring, copy-paste kit that helps a small site owner make automated AI 
 
 Defense only. Block and detect. Nothing in this repository runs an attack tool, bundles exploit code, or "hacks back".
 
+**Deploying with an AI agent? Read [AGENTS.md](AGENTS.md) first.**
+
 ARTEX, an open-source LLM driven pentest framework, is the first documented case (see [docs/artex-profile.md](docs/artex-profile.md)). The controls are not specific to it. They work against any scanner that walks wordlists, fetches API schemas and probes for secret files.
 
 ## What to expect (read this first)
@@ -22,6 +24,30 @@ What it does not do:
 - Detection is statistical. One noisy IP is easy to spot, a slow distributed scan is not.
 - It does not fix vulnerabilities. Disabling API schemas, verifying webhook signatures and sanitizing file names is the real fix.
 - It never bans anyone automatically, and it contains no hack back code. See [docs/limitations.md](docs/limitations.md) for the honest details, including false positives.
+
+## Effectiveness and app-layer hardening (read this too)
+
+| Attacker | What to expect from the edge rules and detector |
+|---|---|
+| Stock and commodity scanners (default ffuf, nuclei, sqlmap runs, default ARTEX style agents that announce themselves or walk known wordlists) | High. Probe paths and named tools are blocked, default speed runs are slowed by the rate limit, and the patterns are easy to see in logs. |
+| Agents that give up on WAF blocks or stop at a CAPTCHA | High for unattended runs. A block or challenge tends to stall them. |
+| Slow, customized attackers (browser User-Agent, quiet request rate, rotating IPs, custom wordlists, only known routes) | Partial. They can pass the edge rules. Edge rules raise cost and stall unattended runs, they are not a guarantee. |
+| An attacker exploiting a bug in one of your real routes | Not covered by edge rules. Only fixing the bug fixes it. |
+
+See [docs/limitations.md](docs/limitations.md) for the honest details.
+
+### Beyond the Edge: App-Layer Hardening
+
+Edge WAF rules are an outer layer, not a substitute for app-layer hardening. Do these in the application as well:
+
+1. **Fail-closed webhooks.** Every webhook handler (Stripe, GitHub, Slack and others) verifies the provider's signature, and rejects the request with HTTP 503 or 500 if its signing secret is empty or unset. It must never pass an empty string to the signature verifier.
+2. **No public schemas or debug endpoints in production.** Turn off `/openapi.json`, `/docs`, `/redoc`, Swagger UI, GraphQL introspection, and debug or metrics routes on public hosts.
+3. **Gate private, staging and test subdomains.** Put them behind Cloudflare Access, Tailscale or a VPN. A hidden name or a WAF challenge is not enough.
+4. **Protect logins and public POST forms.** Check CSRF protection, account and IP lockouts on admin logins, and Turnstile, CAPTCHA or rate limiting on public forms such as contact and signup.
+5. **Real client IP plumbing.** The origin trusts `CF-Connecting-IP` or `X-Forwarded-For` only from the reverse proxy or loopback, so logs and rate limits record real client IPs instead of `127.0.0.1`.
+6. **Do not block your own clients.** Make sure route allowlists and User-Agent rules do not block real webhook senders (for example `Stripe/1.0`) or health checks.
+
+**Using an AI agent to set this up?** Point it at [AGENTS.md](AGENTS.md). It holds the deployment and audit playbook, including these checks, so the agent does not stop at the edge rules.
 
 ## Quick start (about 10 minutes)
 

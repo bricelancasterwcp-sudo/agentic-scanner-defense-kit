@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- Added AGENTS.md: deployment and audit playbook for AI agents and humans, stating that edge rules are an outer layer and listing the app-layer audit.
+- README: added the effectiveness table, the "Beyond the Edge: App-Layer Hardening" section and a pointer to AGENTS.md.
+- Operator checklist: added the fail-closed webhook secret check, disabling /openapi.json and schema docs, gating private and staging subdomains behind Access or VPN, and protecting public POST forms.
+
 ## 0.1.0 (2026-12-11)
 
 Initial release candidate. Block and detect only.

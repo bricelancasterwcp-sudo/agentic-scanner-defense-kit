@@ -1,0 +1,65 @@
+{
+  "generator": "agentic-scanner-defense-kit 0.1.0",
+  "note": "Example hosts. Replace them in rules/rules.json and regenerate. Free plan allows 5 custom rules and 1 rate limiting rule.",
+  "custom_rules": {
+    "phase": "http_request_firewall_custom",
+    "rules": [
+      {
+        "ref": "kit_probe_paths",
+        "description": "Block secret, backup and CMS probe paths",
+        "expression": "(lower(http.request.uri.path) in {\"/.env\" \"/.env.local\" \"/.env.production\" \"/.htaccess\" \"/.htpasswd\" \"/.ds_store\" \"/phpinfo.php\" \"/server-status\" \"/xmlrpc.php\" \"/wp-login.php\" \"/config.json\" \"/id_rsa\" \"/backup.zip\" \"/backup.sql\" \"/dump.sql\" \"/web.config\"})\nor starts_with(lower(http.request.uri.path), \"/.git\")\nor starts_with(lower(http.request.uri.path), \"/.svn\")\nor starts_with(lower(http.request.uri.path), \"/.aws\")\nor starts_with(lower(http.request.uri.path), \"/wp-admin\")\nor starts_with(lower(http.request.uri.path), \"/wp-content\")\nor starts_with(lower(http.request.uri.path), \"/wp-includes\")\nor starts_with(lower(http.request.uri.path), \"/phpmyadmin\")\nor starts_with(lower(http.request.uri.path), \"/actuator\")\nor starts_with(lower(http.request.uri.path), \"/cgi-bin\")\nor starts_with(lower(http.request.uri.path), \"/vendor/phpunit\")\nor lower(http.request.uri.path) contains \"../\"\nor lower(http.request.uri) contains \"%2e%2e\"\nor lower(http.request.uri) contains \"%00\"",
+        "action": "block",
+        "enabled": true
+      },
+      {
+        "ref": "kit_scanner_user_agents",
+        "description": "Block named scanner user agents",
+        "expression": "(lower(http.user_agent) contains \"sqlmap\")\nor (lower(http.user_agent) contains \"nikto\")\nor (lower(http.user_agent) contains \"nuclei\")\nor (lower(http.user_agent) contains \"fuzz faster u fool\")\nor (lower(http.user_agent) contains \"ffuf\")\nor (lower(http.user_agent) contains \"gobuster\")\nor (lower(http.user_agent) contains \"feroxbuster\")\nor (lower(http.user_agent) contains \"dirsearch\")\nor (lower(http.user_agent) contains \"wfuzz\")\nor (lower(http.user_agent) contains \"dalfox\")\nor (lower(http.user_agent) contains \"masscan\")\nor (lower(http.user_agent) contains \"zgrab\")\nor (lower(http.user_agent) contains \"wpscan\")\nor (lower(http.user_agent) contains \"hydra\")\nor (lower(http.user_agent) contains \"nmap scripting engine\")\nor (lower(http.user_agent) contains \"spa-api-recon\")\nor (lower(http.user_agent) contains \"artex\")",
+        "action": "block",
+        "enabled": true
+      },
+      {
+        "ref": "kit_schema_and_methods",
+        "description": "Block API schema and debug endpoints and unusual methods on API hosts",
+        "expression": "(http.host in {\"api.example.com\"})\nand (\n  lower(http.request.uri.path) in {\"/openapi.json\" \"/swagger.json\" \"/docs\" \"/redoc\" \"/swagger-ui\" \"/api-docs\" \"/graphql\" \"/graphiql\" \"/metrics\" \"/debug\" \"/console\"}\n  or not http.request.method in {\"GET\" \"HEAD\" \"POST\" \"OPTIONS\"}\n)",
+        "action": "block",
+        "enabled": true
+      },
+      {
+        "ref": "kit_route_allowlist",
+        "description": "Challenge anything outside the known routes on API hosts (start as challenge, then block)",
+        "expression": "(http.host in {\"api.example.com\"})\nand not (\n  http.request.uri.path in {\"/\" \"/health\" \"/apply\" \"/buy\" \"/webhook\" \"/favicon.ico\" \"/robots.txt\"}\n  or starts_with(http.request.uri.path, \"/order/\")\n  or starts_with(http.request.uri.path, \"/download/\")\n  or starts_with(http.request.uri.path, \"/static/\")\n)",
+        "action": "managed_challenge",
+        "enabled": true
+      },
+      {
+        "ref": "kit_private_host_gate",
+        "description": "Interim gate for private hosts until Cloudflare Access is configured",
+        "expression": "http.host in {\"private.example.com\"}",
+        "action": "managed_challenge",
+        "enabled": true
+      }
+    ]
+  },
+  "rate_limit_rules": {
+    "phase": "http_ratelimit",
+    "rules": [
+      {
+        "ref": "kit_rate_limit",
+        "description": "Per IP request rate limit (free plan fits one rule)",
+        "expression": "http.host in {\"example.com\" \"www.example.com\" \"api.example.com\" \"private.example.com\"}",
+        "action": "block",
+        "ratelimit": {
+          "characteristics": [
+            "cf.colo.id",
+            "ip.src"
+          ],
+          "period": 10,
+          "requests_per_period": 100,
+          "mitigation_timeout": 10
+        },
+        "enabled": true
+      }
+    ]
+  }
+}

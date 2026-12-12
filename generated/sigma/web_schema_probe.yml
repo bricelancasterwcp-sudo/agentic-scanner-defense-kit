@@ -1,0 +1,30 @@
+title: 'Web Request For API Schema Or Debug Endpoint'
+id: 2227cef0-75f4-5bb8-98de-6031b0fada2d
+status: experimental
+description: 'Detects requests for API schema, documentation and debug endpoints. A schema fetch is usually the first step of an agent that maps an API before probing each route.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.002'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem:
+            - '/openapi.json'
+            - '/swagger.json'
+            - '/docs'
+            - '/redoc'
+            - '/swagger-ui'
+            - '/api-docs'
+            - '/graphql'
+            - '/graphiql'
+            - '/metrics'
+            - '/debug'
+            - '/console'
+    condition: selection
+falsepositives:
+    - Developers reading your public API documentation
+    - Search engines and API directories, if you publish a schema on purpose
+level: low

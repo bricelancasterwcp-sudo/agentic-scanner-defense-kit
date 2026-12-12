@@ -1,0 +1,145 @@
+# agentic-scanner-defense-kit
+
+A small, boring, copy-paste kit that helps a small site owner make automated AI pentest agents (and ordinary wordlist scanners) waste their time or give up, and helps you notice when you were probed.
+
+Defense only. Block and detect. Nothing in this repository runs an attack tool, bundles exploit code, or "hacks back".
+
+ARTEX, an open-source LLM driven pentest framework, is the first documented case (see [docs/artex-profile.md](docs/artex-profile.md)). The controls are not specific to it. They work against any scanner that walks wordlists, fetches API schemas and probes for secret files.
+
+## What to expect (read this first)
+
+What the kit does:
+
+- Cuts default speed scans and wordlist brute forcing.
+- Blocks the obvious probe paths and named scanner tools at the edge or the web server.
+- Gives you a short list of alerts you can actually read.
+- Gives you a one page checklist for the application side fixes, which matter more than any rule here.
+
+What it does not do:
+
+- It will not stop a patient human, or an agent run in a quiet, low rate profile with a browser User-Agent and rotating residential IPs.
+- User-Agent and path rules are easy to evade. An attacker changes one string.
+- Detection is statistical. One noisy IP is easy to spot, a slow distributed scan is not.
+- It does not fix vulnerabilities. Disabling API schemas, verifying webhook signatures and sanitizing file names is the real fix.
+- It never bans anyone automatically, and it contains no hack back code. See [docs/limitations.md](docs/limitations.md) for the honest details, including false positives.
+
+## Quick start (about 10 minutes)
+
+1. Open [rules/rules.json](rules/rules.json) and replace the example hosts (example.com) and the example API routes in the `site` section with your own.
+2. Regenerate everything:
+
+```
+python3 scripts/generate.py
+```
+
+3. Apply the output that matches your stack:
+
+| You use | Start here |
+|---|---|
+| Cloudflare (free plan is enough) | [generated/cloudflare/waf-expressions.md](generated/cloudflare/waf-expressions.md), or the API payloads in [generated/cloudflare/custom-rules.json](generated/cloudflare/custom-rules.json) |
+| Cloudflare Tunnel in front of a private test server | The Access recipe at the end of [generated/cloudflare/waf-expressions.md](generated/cloudflare/waf-expressions.md) |
+| nginx | [generated/nginx/agentic-scanner-defense.conf](generated/nginx/agentic-scanner-defense.conf) (http context) and [generated/nginx/agentic-scanner-defense-server.conf](generated/nginx/agentic-scanner-defense-server.conf) (server context) |
+| Caddy | [generated/caddy/agentic-scanner-defense.caddy](generated/caddy/agentic-scanner-defense.caddy) |
+| A SIEM that reads Sigma | [generated/sigma/](generated/sigma/) |
+| Plain log files and no SIEM | [detector/scan_logs.py](detector/scan_logs.py), see below |
+
+4. Walk through [docs/operator-checklist.md](docs/operator-checklist.md). It is one page, and the application side items there (schema, webhooks, downloads, login) matter more than the generated rules.
+
+Start new blocking rules as a Managed Challenge or in a test environment, read what they catch for a day, then switch them to Block.
+
+## Repository layout
+
+```
+rules/rules.json          single source of truth for every rule and threshold
+scripts/generate.py       turns rules.json into all formats (stdlib only), with --check for CI
+generated/                the output, committed so you can copy it without running anything
+  cloudflare/             custom-rules.json (API payload), waf-expressions.md (paste and Access recipe)
+  nginx/                  http context file and server context file
+  caddy/                  snippets for site blocks
+  sigma/                  Sigma rules: probe paths, user agents, schema, canaries, 404 burst, wordlist walks
+detector/scan_logs.py     alert-only access log detector (stdlib only)
+docs/                     ARTEX profile, limitations, operator checklist
+tests/                    unittest suite and synthetic log fixtures
+```
+
+## How generation works
+
+Everything is generated from [rules/rules.json](rules/rules.json), so the Cloudflare expressions, nginx maps, Caddy matchers, Sigma rules and the detector can never drift apart.
+
+| Section in rules.json | What it controls |
+|---|---|
+| `site` | Your hosts, API hosts, private hosts and the routes your API really serves. Examples only. |
+| `probe_paths` | Secret, backup and CMS paths (exact, prefix and substring matches). |
+| `schema_debug_paths` and `allowed_methods` | API schema and debug endpoints, and the methods you allow. |
+| `scanner_user_agents` | Named scanning tools, matched as case insensitive substrings. |
+| `canary_paths` | Tripwire paths nobody should request. Replace them with your own. |
+| `wordlist_walks` | The head of known fuzzing wordlists, in file order, for ordered walk detection. |
+| `thresholds` and `rate_limit` | 404 burst, probe window, request burst and the edge rate limit. |
+| `real_ip` | Which proxies you trust to tell you the real client IP. |
+
+The generator is deterministic and has no timestamps, so this works in CI:
+
+```
+python3 scripts/generate.py --check
+```
+
+It exits 1 and lists what differs if the committed output no longer matches rules.json. To keep your own private copy of the rules, use `--rules your-rules.json --out your-output-dir`.
+
+## The log detector
+
+`detector/scan_logs.py` reads access logs and prints a report. It has no dependencies and only reads files. It does not block, ban, write deny lists or contact anything. What you do with the report is up to you.
+
+```
+python3 detector/scan_logs.py /var/log/nginx/access.log
+python3 detector/scan_logs.py --format json --min-severity medium access.log > report.json
+python3 detector/scan_logs.py --allow-ip 203.0.113.10 --allow-ua UptimeRobot access.log
+python3 detector/scan_logs.py --fail-on high access.log   # exit 1 if a high alert exists, for cron
+```
+
+Supported input (detected per line): Common and Combined Log Format, nginx style JSON, Caddy JSON access logs, and Cloudflare Logpush HTTP request logs. If the real client IP arrives in a CF-Connecting-IP header, the detector uses it when the log carries it. For nginx, the generated `kit_detector` log format appends that header as a final quoted field. Only trust that header if your origin is reachable solely through Cloudflare or your tunnel, otherwise anyone can forge it (use `--ignore-cf-header` in that case).
+
+| Alert | Severity | Meaning |
+|---|---|---|
+| `scanner_user_agent` | high | A named scanner tool in the User-Agent. |
+| `canary_path` | high | A request for a tripwire path nobody links to. |
+| `probe_path` | medium, high | A secret or CMS path. High when several distinct ones are tried within 5 minutes. |
+| `not_found_burst` | medium | 20 or more 404 responses to one client within 60 seconds. |
+| `wordlist_walk` | medium | 6 or more entries of a known wordlist head requested in order within 60 seconds. Tolerates small reordering. |
+| `request_burst` | medium | 100 or more requests from one client within 10 seconds. |
+| `schema_probe` | low | A request for an API schema or debug endpoint. |
+
+Thresholds come from `rules.json`. Run it from cron once a day and read the high and medium alerts. Treat the low ones as a weekly summary.
+
+## Validation
+
+The generated files were checked with the real tools: nginx 1.31.11 (`nginx -t`, then live requests for blocking, real IP and rate limiting), Caddy 2.11.9 (`caddy validate`, `caddy fmt` and live requests) and sigma-cli 4.1.2 (`sigma check` with no errors, plus conversion to Splunk). Re-run those against your own versions before you deploy.
+
+## Tests
+
+```
+python3 scripts/generate.py --check
+python3 -m unittest discover -s tests -v
+```
+
+The suite checks that generation is deterministic, that `--check` catches drift, that the Cloudflare, nginx, Caddy and Sigma output is well formed and agrees across formats, and that the detector stays quiet on benign traffic and fires on simulated scanner traffic. The fixtures in [tests/fixtures/](tests/fixtures/) are synthetic. They use only documentation IP ranges and example hosts.
+
+Requirements: Python 3.8 or newer for the generator and the detector, nothing else. The test suite needs Python 3.10 or newer. PyYAML is used by one optional test if it is installed.
+
+## Scope
+
+In scope for v0.1: edge and web server rules, Sigma rules, an alert-only detector, an operator checklist, and documentation of how one tool (ARTEX) behaves, with evidence labels that separate what was read in source from what is inferred.
+
+Out of scope on purpose:
+
+- Running or bundling ARTEX or any scanner, or pulling its container images.
+- Exploit code, prompt injection meant to cause code execution on a scanner's machine, or any hack back. It is legally risky, it can hit innocent researchers or compromised third parties, and it is not needed.
+- Automatic banning, for example on a User-Agent alone.
+- Tarpits and fake vulnerabilities (maybe later, after a legal and abuse review).
+
+## Reporting false positives and evasions
+
+Open an issue with the log line (remove anything private) and which rule fired or missed. Rule changes go through `rules/rules.json`, and then you regenerate.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

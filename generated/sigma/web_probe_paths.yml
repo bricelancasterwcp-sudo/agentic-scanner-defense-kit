@@ -1,0 +1,52 @@
+title: 'Web Request For Secret, Backup Or CMS Probe Path'
+id: 0df61f22-6796-5f8e-9fd2-62d752ae8bf5
+status: experimental
+description: 'Detects requests for paths that automated scanners and wordlist driven agents try on every host and that a normal site does not serve.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.003'
+logsource:
+    category: webserver
+detection:
+    selection_exact:
+        cs-uri-stem:
+            - '/.env'
+            - '/.env.local'
+            - '/.env.production'
+            - '/.htaccess'
+            - '/.htpasswd'
+            - '/.ds_store'
+            - '/phpinfo.php'
+            - '/server-status'
+            - '/xmlrpc.php'
+            - '/wp-login.php'
+            - '/config.json'
+            - '/id_rsa'
+            - '/backup.zip'
+            - '/backup.sql'
+            - '/dump.sql'
+            - '/web.config'
+    selection_prefix:
+        cs-uri-stem|startswith:
+            - '/.git'
+            - '/.svn'
+            - '/.aws'
+            - '/wp-admin'
+            - '/wp-content'
+            - '/wp-includes'
+            - '/phpmyadmin'
+            - '/actuator'
+            - '/cgi-bin'
+            - '/vendor/phpunit'
+    selection_traversal:
+        cs-uri-stem|contains:
+            - '../'
+            - '%2e%2e'
+            - '%00'
+    condition: 1 of selection_*
+falsepositives:
+    - A site that really serves one of these paths (for example WordPress or a public config.json)
+    - Authorized vulnerability scans from your own team
+level: medium

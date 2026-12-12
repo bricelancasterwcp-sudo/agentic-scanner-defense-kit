@@ -1,0 +1,138 @@
+title: 'Wordlist Walk Step 1 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_1
+id: 7b6f7f87-e583-5f15-9563-27aef5faf86d
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/v1'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 2 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_2
+id: 3b5b8bf1-3dc3-5fc6-963c-8de7c7fa5359
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/v2'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 3 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_3
+id: fb072332-33cd-5a86-ac67-3bbf962c6fb1
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/v3'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 4 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_4
+id: 93328067-bec7-5c47-adae-ceabeb329376
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/beta'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 5 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_5
+id: 458f3e9f-6106-5a50-bf62-04cb6e7be75e
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/alpha'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 6 For ffuf-api-head'
+name: kit_walk_ffuf_api_head_6
+id: f5dd7450-cc99-54e2-82b7-54d718d2da47
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/latest'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Ordered Wordlist Walk (ffuf-api-head)'
+id: 43528446-0f4e-52ba-befa-0cbcef526a61
+status: experimental
+description: 'Detects one client requesting the first entries of a known fuzzing wordlist in file order inside a short window. Experimental: the order can shuffle slightly under concurrency, and the detector script tolerates that where Sigma cannot.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.003'
+correlation:
+    type: temporal_ordered
+    rules:
+        - 'kit_walk_ffuf_api_head_1'
+        - 'kit_walk_ffuf_api_head_2'
+        - 'kit_walk_ffuf_api_head_3'
+        - 'kit_walk_ffuf_api_head_4'
+        - 'kit_walk_ffuf_api_head_5'
+        - 'kit_walk_ffuf_api_head_6'
+    group-by:
+        - c-ip
+    timespan: 1m
+falsepositives:
+    - A person who happens to browse these pages in this exact order very fast
+level: medium

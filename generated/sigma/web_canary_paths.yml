@@ -1,0 +1,20 @@
+title: 'Web Request For Canary Path'
+id: be865fd2-ef1a-5fce-8f7b-c83283f9b074
+status: experimental
+description: 'Detects requests for tripwire paths that no page links to and no real user requests. Replace the example paths with canaries unique to your site.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.003'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem:
+            - '/api/v1/renewal-queue'
+            - '/api/v1/enrolment'
+    condition: selection
+falsepositives:
+    - Your own application, if it really serves one of these paths
+level: high

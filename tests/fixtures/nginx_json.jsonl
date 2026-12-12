@@ -1,0 +1,4 @@
+{"http_cf_connecting_ip": "192.0.2.42", "http_user_agent": "Mozilla/5.0", "remote_addr": "127.0.0.1", "request_method": "GET", "request_uri": "/", "status": "200", "time_iso8601": "2026-12-10T10:00:00-06:00"}
+{"http_cf_connecting_ip": "203.0.113.80", "http_user_agent": "Mozilla/5.0", "remote_addr": "127.0.0.1", "request_method": "GET", "request_uri": "/wp-login.php", "status": "404", "time_iso8601": "2026-12-10T10:00:01-06:00"}
+{"http_cf_connecting_ip": "203.0.113.80", "http_user_agent": "Mozilla/5.0", "remote_addr": "127.0.0.1", "request_method": "GET", "request_uri": "/phpmyadmin/index.php", "status": "404", "time_iso8601": "2026-12-10T10:00:02-06:00"}
+{"http_cf_connecting_ip": "192.0.2.42", "http_user_agent": "Mozilla/5.0", "remote_addr": "127.0.0.1", "request_method": "GET", "request_uri": "/pricing", "status": "200", "time_iso8601": "2026-12-10T10:00:03-06:00"}

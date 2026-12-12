@@ -1,0 +1,7 @@
+127.0.0.1 - - [10/Dec/2026:10:00:00 -0600] "GET / HTTP/1.1" 200 900 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36" "192.0.2.10"
+127.0.0.1 - - [10/Dec/2026:10:00:01 -0600] "GET /about HTTP/1.1" 200 900 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36" "192.0.2.10"
+127.0.0.1 - - [10/Dec/2026:10:00:02 -0600] "GET /css/app.css HTTP/1.1" 200 900 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36" "192.0.2.10"
+127.0.0.1 - - [10/Dec/2026:10:00:10 -0600] "GET /.env HTTP/1.1" 404 22 "-" "python-requests/2.32.3" "203.0.113.99"
+127.0.0.1 - - [10/Dec/2026:10:00:11 -0600] "GET /.git/config HTTP/1.1" 404 22 "-" "python-requests/2.32.3" "203.0.113.99"
+127.0.0.1 - - [10/Dec/2026:10:00:12 -0600] "GET /wp-login.php HTTP/1.1" 404 22 "-" "python-requests/2.32.3" "203.0.113.99"
+127.0.0.1 - - [10/Dec/2026:10:00:20 -0600] "GET / HTTP/1.1" 200 900 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36" "-"

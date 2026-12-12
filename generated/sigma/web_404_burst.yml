@@ -1,0 +1,41 @@
+title: 'Web Request Returned Not Found'
+name: kit_web_404
+id: fbacd23f-5f04-5ef1-99c4-559b78a1725a
+status: experimental
+description: 'Base rule for the 404 burst correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        sc-status: 404
+    condition: selection
+falsepositives:
+    - Every broken link
+level: informational
+---
+title: 'Web 404 Burst From One Client'
+id: b2635df8-f9c9-50f9-87b9-3ff550278081
+status: experimental
+description: 'Detects many 404 responses to one client in a short time, which is typical of wordlist brute forcing.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.003'
+correlation:
+    type: event_count
+    rules:
+        - kit_web_404
+    group-by:
+        - c-ip
+    timespan: 1m
+    condition:
+        gte: 20
+falsepositives:
+    - A crawler working through a stale sitemap
+    - A broken deploy that removed many assets
+level: medium

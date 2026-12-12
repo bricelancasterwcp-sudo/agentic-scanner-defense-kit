@@ -1,0 +1,138 @@
+title: 'Wordlist Walk Step 1 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_1
+id: 9b6bb927-5fef-5fd9-9886-89c0f5df22fa
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/admin'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 2 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_2
+id: f546f486-01b9-57bc-bcfd-3899c9318dfa
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/administrator'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 3 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_3
+id: 06d60896-54ea-5e42-9575-7f416c67ef6b
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/login'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 4 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_4
+id: fb571ee1-d89a-5163-a917-533f8e0cae4b
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/logon'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 5 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_5
+id: 14909a1d-effc-5f9a-bb34-22b66b5dea20
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/signin'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Wordlist Walk Step 6 For ffuf-common-head'
+name: kit_walk_ffuf_common_head_6
+id: c08e62ee-fe8d-5019-82b6-11f6958017b5
+status: experimental
+description: 'Base rule for the ordered wordlist walk correlation. Not meant to alert on its own.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+logsource:
+    category: webserver
+detection:
+    selection:
+        cs-uri-stem: '/signup'
+    condition: selection
+falsepositives:
+    - Normal browsing
+level: informational
+---
+title: 'Ordered Wordlist Walk (ffuf-common-head)'
+id: 7ad3100c-abc4-5847-93e2-5a7c701307b0
+status: experimental
+description: 'Detects one client requesting the first entries of a known fuzzing wordlist in file order inside a short window. Experimental: the order can shuffle slightly under concurrency, and the detector script tolerates that where Sigma cannot.'
+author: agentic-scanner-defense-kit
+date: 2026-12-11
+tags:
+    - 'attack.reconnaissance'
+    - 'attack.t1595.003'
+correlation:
+    type: temporal_ordered
+    rules:
+        - 'kit_walk_ffuf_common_head_1'
+        - 'kit_walk_ffuf_common_head_2'
+        - 'kit_walk_ffuf_common_head_3'
+        - 'kit_walk_ffuf_common_head_4'
+        - 'kit_walk_ffuf_common_head_5'
+        - 'kit_walk_ffuf_common_head_6'
+    group-by:
+        - c-ip
+    timespan: 1m
+falsepositives:
+    - A person who happens to browse these pages in this exact order very fast
+level: medium

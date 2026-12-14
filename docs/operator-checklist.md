@@ -44,6 +44,8 @@ curl -s -o /dev/null -w "%{http_code}\n" https://example.com/                 # 
 
 Only test systems you own or are authorized to test.
 
+To compare the deployed Cloudflare rules with rules.json, use [scripts/verify_deploy.py](../scripts/verify_deploy.py). It only reads the zone. Add `--probe` to run the same kind of public requests as the curls above. Token permissions and the zones file are in the README section "Check a live Cloudflare zone".
+
 ## What this checklist does not fix
 
 A patient attacker with a normal browser User-Agent, a slow request rate and a bug in one of your real routes. Edge rules raise the cost and stall unattended runs. Only fixing the bug fixes the bug. See [limitations](limitations.md).

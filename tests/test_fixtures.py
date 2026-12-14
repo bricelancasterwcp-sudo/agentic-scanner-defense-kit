@@ -32,8 +32,9 @@ class FixtureTests(unittest.TestCase):
                 self.assertTrue(any(address in net for net in DOC_NETS), "%s: %s" % (path.name, match))
 
     def test_fixtures_are_ascii(self):
-        for path in FIXTURES.iterdir():
-            path.read_bytes().decode("ascii")
+        for path in FIXTURES.rglob("*"):
+            if path.is_file():
+                path.read_bytes().decode("ascii")
 
 
 if __name__ == "__main__":

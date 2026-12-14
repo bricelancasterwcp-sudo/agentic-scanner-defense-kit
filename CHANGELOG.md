@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Added scripts/verify_deploy.py: a read-only check that each configured Cloudflare zone matches the rules generated from rules.json. It prints a pass or fail conditions table (JSON with --json) and exits non-zero on drift. Public probes are behind --probe. The API token is read from CLOUDFLARE_API_TOKEN and is not printed.
 - Added AGENTS.md: deployment and audit playbook for AI agents and humans, stating that edge rules are an outer layer and listing the app-layer audit.
 - README: added the effectiveness table, the "Beyond the Edge: App-Layer Hardening" section and a pointer to AGENTS.md.
 - Operator checklist: added the fail-closed webhook secret check, disabling /openapi.json and schema docs, gating private and staging subdomains behind Access or VPN, and protecting public POST forms.

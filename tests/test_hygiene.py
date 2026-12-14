@@ -80,7 +80,8 @@ class HygieneTests(unittest.TestCase):
     def test_required_files_exist(self):
         for relative in [
             "LICENSE", "README.md", "docs/artex-profile.md", "docs/limitations.md", "docs/operator-checklist.md",
-            "rules/rules.json", "scripts/generate.py", "detector/scan_logs.py",
+            "rules/rules.json", "rules/zones.example.json", "scripts/generate.py", "scripts/verify_deploy.py",
+            "detector/scan_logs.py",
             "generated/cloudflare/custom-rules.json", "generated/cloudflare/waf-expressions.md",
             "generated/nginx/agentic-scanner-defense.conf", "generated/caddy/agentic-scanner-defense.caddy",
         ]:
@@ -117,7 +118,7 @@ class HygieneTests(unittest.TestCase):
                     self.assertTrue(name in stdlib or name in local or optional, "%s imports %s" % (path.name, name))
 
     def test_no_auto_ban_code_in_the_kit(self):
-        for relative in ["detector/scan_logs.py", "scripts/generate.py"]:
+        for relative in ["detector/scan_logs.py", "scripts/generate.py", "scripts/verify_deploy.py"]:
             text = (ROOT / relative).read_text()
             for forbidden in ["subprocess", "os.system", "iptables", "nft ", "fail2ban"]:
                 self.assertNotIn(forbidden, text, "%s: %s" % (relative, forbidden))

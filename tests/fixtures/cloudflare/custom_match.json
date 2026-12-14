@@ -1,0 +1,59 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": {
+    "description": "",
+    "id": "11111111111111111111111111111111",
+    "kind": "zone",
+    "last_updated": "2026-12-11T00:00:00Z",
+    "name": "default",
+    "phase": "http_request_firewall_custom",
+    "version": "4",
+    "rules": [
+      {
+        "action": "block",
+        "description": "Block secret, backup and CMS probe paths",
+        "enabled": true,
+        "expression": "(lower(http.request.uri.path) in {\"/.env\"})\n",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "last_updated": "2026-12-11T00:00:00Z",
+        "logging": {
+          "enabled": false
+        },
+        "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "1"
+      },
+      {
+        "action": "block",
+        "description": "Block named scanner user agents",
+        "enabled": true,
+        "expression": "(lower(http.user_agent)  contains  \"sqlmap\")",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "last_updated": "2026-12-11T00:00:00Z",
+        "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "version": "1"
+      },
+      {
+        "action": "block",
+        "description": "Country block",
+        "enabled": true,
+        "expression": "(ip.src.country in {\"T1\"})",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "last_updated": "2026-12-11T00:00:00Z",
+        "ref": "cccccccccccccccccccccccccccccccc",
+        "version": "1"
+      },
+      {
+        "action": "managed_challenge",
+        "description": "Challenge anything outside the known routes on API hosts",
+        "enabled": true,
+        "expression": "(http.host eq \"api.example.com\")\n",
+        "id": "dddddddddddddddddddddddddddddddd",
+        "last_updated": "2026-12-11T00:00:00Z",
+        "ref": "dddddddddddddddddddddddddddddddd",
+        "version": "1"
+      }
+    ]
+  }
+}

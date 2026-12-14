@@ -1,0 +1,15 @@
+{
+  "_note": "Example only. Copy to zones.local.json, replace the zone id, probe_url, and origin, and do not commit a real zone id.",
+  "zones": [
+    {
+      "name": "example.com",
+      "id": "00000000000000000000000000000000",
+      "keep_rules": [
+        "country block"
+      ],
+      "fail_on_extra": false,
+      "probe_url": "https://example.com",
+      "origin": "203.0.113.10:443"
+    }
+  ]
+}

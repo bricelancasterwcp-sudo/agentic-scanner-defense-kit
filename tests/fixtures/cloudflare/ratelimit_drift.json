@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": {
+    "description": "",
+    "id": "44444444444444444444444444444444",
+    "kind": "zone",
+    "last_updated": "2026-12-11T00:00:00Z",
+    "name": "default",
+    "phase": "http_ratelimit",
+    "version": "3",
+    "rules": [
+      {
+        "action": "block",
+        "description": "Per IP request rate limit",
+        "enabled": true,
+        "expression": "http.host eq \"example.com\"",
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "ratelimit": {
+          "characteristics": [
+            "ip.src"
+          ],
+          "mitigation_timeout": 10,
+          "period": 10,
+          "requests_per_period": 5
+        },
+        "ref": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "version": "2"
+      }
+    ]
+  }
+}

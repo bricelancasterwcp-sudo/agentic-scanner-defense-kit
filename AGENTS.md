@@ -84,7 +84,17 @@ Check every webhook handler (Stripe, GitHub, Slack, payment, chat and CI provide
 
 ## Step 4: verify after deploying
 
-Run these only against systems you own or are authorized to test, from a machine that is not on any allowlist:
+`python3 scripts/generate.py --check` only compares the committed files with rules.json. It does not see what the zone is running. After the rules are in place, compare the live zone:
+
+```
+python3 scripts/verify_deploy.py --zones /path/to/zones.json
+python3 scripts/verify_deploy.py --zones /path/to/zones.json --json
+python3 scripts/verify_deploy.py --zones /path/to/zones.json --probe
+```
+
+The verifier only sends GET requests. It does not create or change Cloudflare rules. The token comes from `CLOUDFLARE_API_TOKEN` (Zone WAF Read). `--probe` requests the public site and stays off unless you set it. Run probes only against systems you own or are authorized to test.
+
+Then run these from a machine that is not on any allowlist:
 
 ```
 curl -s -o /dev/null -w "%{http_code}\n" https://example.com/                  # expect 200
@@ -102,7 +112,7 @@ Tell the owner, in plain language:
 
 - What was deployed, and in which mode (challenge, log-only or block).
 - The result of each app-layer check in step 2 (OK, GAP, NOT CHECKED), with the fix for each gap.
-- Verification results.
+- Verification results from `scripts/verify_deploy.py` and the manual requests above.
 - Anything that needs the owner's decision, such as a route that must stay public, or a plan quota that is already full.
 
 Do not report a deployment as complete if app-layer gaps were found and not fixed or handed to the owner.

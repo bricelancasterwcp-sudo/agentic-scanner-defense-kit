@@ -1,0 +1,43 @@
+{
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result": {
+    "description": "",
+    "id": "33333333333333333333333333333333",
+    "kind": "zone",
+    "last_updated": "2026-12-11T00:00:00Z",
+    "name": "default",
+    "phase": "http_request_firewall_custom",
+    "version": "5",
+    "rules": [
+      {
+        "action": "block",
+        "description": "Block named scanner user agents",
+        "enabled": true,
+        "expression": "(lower(http.user_agent) contains \"sqlmap\")",
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ref": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "version": "1"
+      },
+      {
+        "action": "managed_challenge",
+        "description": "Block secret, backup and CMS probe paths",
+        "enabled": true,
+        "expression": "(lower(http.request.uri.path) in {\"/.env\"})",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": "2"
+      },
+      {
+        "action": "block",
+        "description": "Country block",
+        "enabled": true,
+        "expression": "(ip.src.country in {\"T1\"})",
+        "id": "cccccccccccccccccccccccccccccccc",
+        "ref": "cccccccccccccccccccccccccccccccc",
+        "version": "1"
+      }
+    ]
+  }
+}
